@@ -19,9 +19,11 @@ require (
 	github.com/tidwall/gjson v1.22.3
 	github.com/wdvxdr1123/ZeroBot v1.8.2
 	golang.org/x/image v0.49.0
+	gorm.io/datatypes v1.2.7
 )
 
 require (
+	filippo.io/edwards25519 v1.1.0 // indirect
 	github.com/FloatTech/ttl v0.0.0-20260412050038-bd89b9d66fcd // indirect
 	github.com/andybalholm/brotli v1.3.0 // indirect
 	github.com/antchfx/xpath v1.4.0 // indirect
@@ -30,8 +32,10 @@ require (
 	github.com/fumiama/go-registry v0.3.0 // indirect
 	github.com/fumiama/go-simple-protobuf v0.2.0 // indirect
 	github.com/fumiama/gofastTEA v0.1.3 // indirect
+	github.com/go-sql-driver/mysql v1.8.1 // indirect
 	github.com/golang/groupcache v0.0.0-20210331224755-41bb18bfe9da // indirect
 	github.com/jinzhu/inflection v1.0.0 // indirect
+	github.com/jinzhu/now v1.1.5 // indirect
 	github.com/klauspost/compress v1.21.0 // indirect
 	github.com/mattn/go-isatty v0.0.20 // indirect
 	github.com/ncruces/go-strftime v0.1.9 // indirect
@@ -46,6 +50,8 @@ require (
 	golang.org/x/net v0.65.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/text v0.45.0 // indirect
+	gorm.io/driver/mysql v1.5.6 // indirect
+	gorm.io/gorm v1.30.0 // indirect
 	modernc.org/libc v1.61.0 // indirect
 	modernc.org/mathutil v1.6.0 // indirect
 	modernc.org/memory v1.8.0 // indirect

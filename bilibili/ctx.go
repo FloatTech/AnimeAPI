@@ -45,10 +45,11 @@ func RequireUser(cfg *CookieConfig) func(ctx *zero.Ctx) bool {
 					ctx.SendChain(message.Text("序号非法!"))
 					continue
 				}
-				if num == 0 {
+				switch num {
+				case 0:
 					ctx.State["uid"] = keyword
 					return true
-				} else if num == 1 {
+				case 1:
 					searchRes, err := cfg.SearchUser(keyword)
 					if err != nil {
 						ctx.SendChain(message.Text("ERROR: ", err))

@@ -14,6 +14,7 @@ import (
 type ChatGPT struct {
 	u string
 	k string
+	m string
 	b []string
 }
 
@@ -41,11 +42,24 @@ type chatGPTRequestBody struct {
 const (
 	// ChatGPTURL api地址
 	ChatGPTURL = "https://api.openai.com/v1/"
+	// DefaultChatGPTModel 默认补全模型
+	DefaultChatGPTModel = "text-davinci-003"
 )
 
 // NewChatGPT ...
 func NewChatGPT(u, key string, banwords ...string) *ChatGPT {
-	return &ChatGPT{u: u, k: key, b: banwords}
+	return NewChatGPTModel(u, key, DefaultChatGPTModel, banwords...)
+}
+
+// NewChatGPTModel 使用自定义 API 地址与模型创建 ChatGPT 客户端（#38）
+func NewChatGPTModel(u, key, model string, banwords ...string) *ChatGPT {
+	if u == "" {
+		u = ChatGPTURL
+	}
+	if model == "" {
+		model = DefaultChatGPTModel
+	}
+	return &ChatGPT{u: u, k: key, m: model, b: banwords}
 }
 
 // String ...
@@ -55,7 +69,7 @@ func (*ChatGPT) String() string {
 
 // Talk 取得带 CQ 码的回复消息
 func (c *ChatGPT) Talk(_ int64, msg, _ string) string {
-	replystr := chat(msg, c.k, c.u)
+	replystr := chat(msg, c.k, c.u, c.m)
 	for _, w := range c.b {
 		if strings.Contains(replystr, w) {
 			return "ERROR: 回复可能含有敏感内容"
@@ -69,16 +83,8 @@ func (c *ChatGPT) TalkPlain(_ int64, msg, nickname string) string {
 	return c.Talk(0, msg, nickname)
 }
 
-func chat(msg string, apiKey string, url string) string {
-	requestBody := chatGPTRequestBody{
-		Model:            "text-davinci-003",
-		Prompt:           msg,
-		MaxTokens:        2048,
-		Temperature:      0.7,
-		TopP:             1,
-		FrequencyPenalty: 0,
-		PresencePenalty:  0,
-	}
+func chat(msg string, apiKey string, url string, model string) string {
+	requestBody := newChatGPTRequestBody(msg, model)
 	requestData := binary.SelectWriter()
 	defer binary.PutWriter(requestData)
 	err := json.NewEncoder(requestData).Encode(&requestBody)
@@ -109,4 +115,19 @@ func chat(msg string, apiKey string, url string) string {
 		}
 	}
 	return ""
+}
+
+func newChatGPTRequestBody(msg, model string) chatGPTRequestBody {
+	if model == "" {
+		model = DefaultChatGPTModel
+	}
+	return chatGPTRequestBody{
+		Model:            model,
+		Prompt:           msg,
+		MaxTokens:        2048,
+		Temperature:      0.7,
+		TopP:             1,
+		FrequencyPenalty: 0,
+		PresencePenalty:  0,
+	}
 }

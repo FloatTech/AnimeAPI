@@ -10,7 +10,7 @@ import (
 )
 
 func TestDownloadToCache(t *testing.T) {
-	illust, err := Works(96415148)
+	illust, err := Works(148843659)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -24,5 +24,5 @@ func TestDownloadToCache(t *testing.T) {
 	}
 	m := md5.Sum(data)
 	ms := hex.EncodeToString(m[:])
-	assert.Equal(t, "bc635c27d278c414ca8347487d005b6d", ms)
+	assert.Equal(t, "16ee74eee29ccce9beb08713a5309e8a", ms)
 }

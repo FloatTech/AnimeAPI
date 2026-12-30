@@ -63,7 +63,7 @@ func (i *Illust) Download(page int, path string) error {
 		return err
 	}
 	headreq.Header = header.Clone()
-	client := web.NewPixivClient()
+	client := web.NewDefaultClient()
 	headresp, err := client.Do(headreq)
 	if err != nil {
 		return err
@@ -117,11 +117,6 @@ func (i *Illust) Download(page int, path string) error {
 				}
 				buf[index] = w.Bytes()
 				writers[index] = w
-				if err != nil {
-					errs <- err
-					process.SleepAbout1sTo2s()
-					continue
-				}
 				break
 			}
 			wg.Done()

@@ -1,4 +1,4 @@
-// Package model ...
+// Package model pixiv 数据模型
 package model
 
 import (
@@ -6,20 +6,21 @@ import (
 	"gorm.io/datatypes"
 )
 
-// IllustCache 插画缓存表
-type IllustCache struct {
+// IllustInfo 插画信息（数据库缓存表）
+type IllustInfo struct {
 	gorm.Model
 
 	PID         int64          `gorm:"unique_index:idx_keyword_pid;not null;column:pid"` // Pixiv 作品 ID
 	UID         int64          `gorm:"default:0;not null;column:uid"`                    // 插画作者的id
 	Keyword     string         `gorm:"unique_index:idx_keyword_pid;type:varchar(255)"`   // 搜索关键词
 	Title       string         `gorm:"type:varchar(255)"`                                // 标题
+	Caption     string         `gorm:"type:text"`                                        // 作品简介
 	AuthorName  string         `gorm:"type:varchar(255)"`                                // 用户名
 	ImageURL    string         `gorm:"type:varchar(500)"`                                // 大图地址
-	OriginalURL string         `gorm:"type:varchar(500)"`                                // 原图地址
+	OriginalURL string         `gorm:"type:varchar(500)"`                                // 原图地址（首页模板）
 	R18         bool           `gorm:"not null;default:false"`                           // 是否为 R-18 作品
 	Bookmarks   int64          // 收藏数
-	TotalView   int64          // 总浏览数
+	TotalView   int64          `gorm:"column:total_view"` // 总浏览数
 	CreateDate  string         // 创建日期
 	PageCount   int64          `gorm:"default:1"` // 页数
 	Tags        datatypes.JSON `gorm:"type:json"` // 插画的所有标签 方便后续查找
@@ -48,15 +49,15 @@ type RefreshToken struct {
 	Token string
 }
 
-// PixivProxyConfig 保存 Pixiv API 客户端的代理配置
-type PixivProxyConfig struct {
+// ProxyConfig 保存 Pixiv API 客户端的代理配置
+type ProxyConfig struct {
 	gorm.Model
 
 	Name  string `gorm:"unique_index"`
 	Proxy string
 }
 
-// RootEntity ...
+// RootEntity app-api 搜索/详情接口的返回根结构
 type RootEntity struct {
 	Illusts         []IllustsEntity `json:"illusts"`
 	Illust          *IllustsEntity  `json:"illust"`
@@ -65,7 +66,7 @@ type RootEntity struct {
 	ShowAi          bool            `json:"show_ai"`
 }
 
-// IllustsEntity ...
+// IllustsEntity app-api 返回的单个插画
 type IllustsEntity struct {
 	ID              int64                `json:"id"`
 	Title           string               `json:"title"`
@@ -92,24 +93,20 @@ type IllustsEntity struct {
 	IllustBookStyle int64                `json:"illust_book_style"`
 }
 
-// MetaPage ...
+// MetaPage 多页插画的单页信息
 type MetaPage struct {
-	ImageURLs struct {
-		SquareMedium string `json:"square_medium"`
-		Medium       string `json:"medium"`
-		Large        string `json:"large"`
-		Original     string `json:"original"`
-	} `json:"image_urls"`
+	ImageURLs ImageUrlsEntity `json:"image_urls"`
 }
 
-// ImageUrlsEntity ...
+// ImageUrlsEntity 各尺寸图片地址
 type ImageUrlsEntity struct {
 	SquareMedium string `json:"square_medium"`
 	Medium       string `json:"medium"`
 	Large        string `json:"large"`
+	Original     string `json:"original"`
 }
 
-// UserEntity ...
+// UserEntity 作者信息
 type UserEntity struct {
 	ID               int64                  `json:"id"`
 	Name             string                 `json:"name"`
@@ -124,13 +121,13 @@ type ProfileImageUrlsEntity struct {
 	Medium string `json:"medium"`
 }
 
-// TagsEntity ...
+// TagsEntity 标签
 type TagsEntity struct {
 	Name           string      `json:"name"`
 	TranslatedName interface{} `json:"translated_name"`
 }
 
-// MetaSinglePageEntity ...
+// MetaSinglePageEntity 单页插画的元信息
 type MetaSinglePageEntity struct {
 	OriginalImageURL string `json:"original_image_url"`
 }

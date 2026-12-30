@@ -1,21 +1,11 @@
-linters-settings:
-  errcheck:
-    ignoretests: true
-
-  goimports:
-    local-prefixes: github.com/FloatTech/AnimeAPI
-
-  forbidigo:
-    # Forbid the following identifiers
-    forbid:
-      - ^fmt\.Errorf$ # consider errors.Errorf in github.com/pkg/errors
+version: "2"
 
 linters:
   # please, do not use `enable-all`: it's deprecated and will be removed soon.
   # inverted configuration with `enable-all` and `disable` is not scalable during updates of golangci-lint
-  disable-all: true
-  fast: false
+  default: none
   enable:
+    - asciicheck
     - bodyclose
     #- depguard
     - dogsled
@@ -26,42 +16,50 @@ linters:
     #- goconst
     - gocritic
     #- gocyclo
-    - gofmt
-    - goimports
     - goprintffuncname
     #- gosec
-    - gosimple
-    - govet
-    - ineffassign
-    #- misspell
+    - makezero
+    - misspell
     - nolintlint
+    - prealloc
+    - predeclared
+    - revive
     - rowserrcheck
     - staticcheck
-    - stylecheck
-    - typecheck
     - unconvert
     - unparam
     - unused
     - whitespace
-    - prealloc
-    - predeclared
-    - asciicheck
-    - revive
-    - forbidigo
-    - makezero
+
+  settings:
+    errcheck:
+      ignore-tests: true
+
+    forbidigo:
+      # Forbid the following identifiers
+      forbid:
+        - pattern: ^fmt\.Errorf$ # consider errors.Errorf in github.com/pkg/errors
+
+    goimports:
+      local-prefixes: github.com/FloatTech/AnimeAPI
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
 
 run:
   # default concurrency is a available CPU number.
   # concurrency: 4 # explicitly omit this value to fully utilize available resources.
-  deadline: 5m
+  timeout: 5m
   issues-exit-code: 1
   tests: false
-  go: '1.26'
 
 # output configuration options
 output:
   formats:
-   - format: "colored-line-number"
+    text:
+      format: 'colored-line-number'
   print-issued-lines: true
   print-linter-name: true
 
@@ -70,6 +68,7 @@ issues:
   fix: true
   uniq-by-line: true
   exclude-use-default: false
-  exclude:
-    - "Error return value of .((os.)?std(out|err)..*|.*Close|.*Seek|.*Flush|os.Remove(All)?|.*print(f|ln)?|os.(Un)?Setenv). is not check"
-    - 'identifier ".*" contain non-ASCII character: U\+.*'
+  exclude-files: []
+  exclude-rules:
+    - text: "Error return value of .((os.)?std(out|err)..*|.*Close|.*Seek|.*Flush|os.Remove(All)?|.*print(f|ln)?|os.(Un)?Setenv). is not check"
+    - text: 'identifier ".*" contain non-ASCII character: U\+.*'

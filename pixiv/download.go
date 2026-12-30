@@ -97,7 +97,7 @@ func headContentLength(client *http.Client, u string) (int64, error) {
 	if err != nil {
 		return 0, err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode != http.StatusOK {
 		return 0, &HTTPStatusError{StatusCode: resp.StatusCode, URL: u}

@@ -1,25 +1,29 @@
 version: "2"
-
+run:
+  go: "1.26"
+  issues-exit-code: 1
+  tests: false
+  timeout: 5m
+output:
+  formats:
+    text:
+      path: stdout
+      print-linter-name: true
+      print-issued-lines: true
 linters:
-  # please, do not use `enable-all`: it's deprecated and will be removed soon.
-  # inverted configuration with `enable-all` and `disable` is not scalable during updates of golangci-lint
   default: none
   enable:
     - asciicheck
     - bodyclose
-    #- depguard
     - dogsled
     - errcheck
-    #- exportloopref
     - exhaustive
-    #- funlen
-    #- goconst
+    - forbidigo
     - gocritic
-    #- gocyclo
     - goprintffuncname
-    #- gosec
+    - govet
+    - ineffassign
     - makezero
-    - misspell
     - nolintlint
     - prealloc
     - predeclared
@@ -30,49 +34,30 @@ linters:
     - unparam
     - unused
     - whitespace
-
   settings:
-    errcheck:
-      ignore-tests: true
-
     forbidigo:
-      # Forbid the following identifiers
       forbid:
-        - pattern: ^fmt\.Errorf$ # consider errors.Errorf in github.com/pkg/errors
-
-    goimports:
-      local-prefixes: github.com/FloatTech/AnimeAPI
-
+        - pattern: ^fmt\.Errorf$
+  exclusions:
+    generated: lax
+    rules:
+      - path: (.+)\.go$
+        text: Error return value of .((os.)?std(out|err)..*|.*Close|.*Seek|.*Flush|os.Remove(All)?|.*print(f|ln)?|os.(Un)?Setenv). is not check
+      - path: (.+)\.go$
+        text: 'identifier ".*" contain non-ASCII character: U\+.*'
+    paths:
+      - ^data/
+      - third_party$
+      - builtin$
+      - examples$
+issues:
+  uniq-by-line: true
+  fix: true
 formatters:
   enable:
     - gofmt
     - goimports
-
-run:
-  # default concurrency is a available CPU number.
-  # concurrency: 4 # explicitly omit this value to fully utilize available resources.
-  timeout: 5m
-  issues-exit-code: 1
-  tests: false
-
-# output configuration options
-output:
-  formats:
-    text:
-      format: 'colored-line-number'
-  print-issued-lines: true
-  print-linter-name: true
-
-issues:
-  # Fix found issues (if it's supported by the linter)
-  fix: true
-  uniq-by-line: true
-  exclude-use-default: false
-  exclude-files: []
-  exclude-rules:
-    # defer 场景下无法有意义地处理错误，仅豁免 defer 行的 errcheck
-    - linters:
-        - errcheck
-      source: '^\s*defer\s'
-    - text: "Error return value of .((os.)?std(out|err)..*|.*Close|.*Seek|.*Flush|os.Remove(All)?|.*print(f|ln)?|os.(Un)?Setenv). is not check"
-    - text: 'identifier ".*" contain non-ASCII character: U\+.*'
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/FloatTech/AnimeAPI

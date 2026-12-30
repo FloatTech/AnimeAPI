@@ -34,6 +34,10 @@ linters:
   settings:
     errcheck:
       ignore-tests: true
+      # defer 中的 Close/Flush 等返回值无需检查（defer 场景下无法有意义地处理错误）
+      exclude-functions:
+        - (*os.File).Close
+        - (io.Closer).Close
 
     forbidigo:
       # Forbid the following identifiers

@@ -34,10 +34,6 @@ linters:
   settings:
     errcheck:
       ignore-tests: true
-      # defer 中的 Close/Flush 等返回值无需检查（defer 场景下无法有意义地处理错误）
-      exclude-functions:
-        - (*os.File).Close
-        - (io.Closer).Close
 
     forbidigo:
       # Forbid the following identifiers
@@ -74,5 +70,9 @@ issues:
   exclude-use-default: false
   exclude-files: []
   exclude-rules:
+    # defer 场景下无法有意义地处理错误，仅豁免 defer 行的 errcheck
+    - linters:
+        - errcheck
+      source: '^\s*defer\s'
     - text: "Error return value of .((os.)?std(out|err)..*|.*Close|.*Seek|.*Flush|os.Remove(All)?|.*print(f|ln)?|os.(Un)?Setenv). is not check"
     - text: 'identifier ".*" contain non-ASCII character: U\+.*'
